@@ -1,6 +1,9 @@
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.common.by import By
+from selenium.webdriver.common.keys import Keys
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
 import os
 import json
 
@@ -9,10 +12,19 @@ options = Options()
 options.add_experimental_option("detach", True)
 os.environ['PATH'] = "/Users/hugotorche/SeleniumDriver"
 driver = webdriver.Chrome("chromedriver", options=options)
+driver.maximize_window()
+wait = WebDriverWait(driver, 5)
+
+# Define click function
+def click(path):
+    wait.until(EC.presence_of_element_located((By.XPATH, path))).click()
+
+def send_keys(path, *args):
+    for arg in args:
+        wait.until(EC.presence_of_element_located((By.XPATH, path))).send_keys(arg)
 
 # Get to LinkedIn home page
 driver.get('https://www.linkedin.com/')
-driver.implicitly_wait(3)
 
 # Get credentials
 linkedin_credentials = json.load(open("/Users/hugotorche/KeyVault/linkedin_credentials.json"))
@@ -20,15 +32,30 @@ username = linkedin_credentials['username']
 password = linkedin_credentials['password']
 
 # Log in
-driver.find_element(By.XPATH, "/html/body/nav/div/a[2]").click()
-driver.implicitly_wait(3)
-username_inbox = driver.find_element(By.ID, "username")
-password_inbox = driver.find_element(By.ID, "password")
-username_inbox.send_keys(username)
-password_inbox.send_keys(password)
-driver.implicitly_wait(3)
-driver.find_element(By.XPATH, "/html/body/div/main/div[3]/div[1]/form/div[3]/button").click()
+sign_in_path = "/html/body/nav/div/a[2]"
+click(sign_in_path)
+driver.find_element(By.ID, "username").send_keys(username)
+driver.find_element(By.ID, "password").send_keys(password)
+final_button_path = "/html/body/div/main/div[3]/div[1]/form/div[3]/button"
+click(final_button_path)
 
 # Skip phone number
-try: driver.find_element(By.XPATH, "/html/body/div[2]/div[1]/section/div[2]/div/article/footer/div/div/button").click()
+skip_button_path = "/html/body/div[2]/div[1]/section/div[2]/div/article/footer/div/div/button"
+try: driver.find_element(By.XPATH, skip_button_path).click()
 except: pass
+
+# Search word
+search_bar_path = "/html/body/div[6]/header/div/div/div/div[1]/input"
+send_keys(search_bar_path, "L'Occitane", Keys.RETURN)
+
+# All posts
+posts_button_path = "/html/body/div[6]/div[3]/div[2]/section/div/nav/div/ul/li[1]/button"
+click(posts_button_path)
+
+# Filter on last week
+filter_path = "/html/body/div[6]/div[3]/div[2]/section/div/nav/div/div/div/button"
+click(filter_path)
+last_week_path = "/html/body/div[3]/div/div/div[2]/ul/li[2]/fieldset/div/ul/li[2]/label"
+click(last_week_path)
+display_button_path = "/html/body/div[3]/div/div/div[3]/div/button[2]"
+click(display_button_path)
