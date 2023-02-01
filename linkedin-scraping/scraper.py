@@ -12,12 +12,11 @@ options = Options()
 options.add_experimental_option("detach", True)
 os.environ['PATH'] = "/Users/hugotorche/SeleniumDriver"
 driver = webdriver.Chrome("chromedriver", options=options)
-driver.maximize_window()
-wait = WebDriverWait(driver, 5)
+wait = WebDriverWait(driver, 20)
 
 # Define click function
 def click(path):
-    wait.until(EC.presence_of_element_located((By.XPATH, path))).click()
+    wait.until(EC.element_to_be_clickable((By.XPATH, path))).click()
 
 def send_keys(path, *args):
     for arg in args:
@@ -59,3 +58,8 @@ last_week_path = "/html/body/div[3]/div/div/div[2]/ul/li[2]/fieldset/div/ul/li[2
 click(last_week_path)
 display_button_path = "/html/body/div[3]/div/div/div[3]/div/button[2]"
 click(display_button_path)
+
+# Look at first post
+first_post = wait.until(EC.presence_of_element_located((By.CSS_SELECTOR, "input[class='pt1 mb2 artdeco-card']")))
+text = wait.until(EC.presence_of_element_located((By.CLASS_NAME, "break-words")))
+print(text)
