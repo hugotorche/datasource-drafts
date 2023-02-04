@@ -6,15 +6,18 @@ from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 import os
 import json
+from datefunc import convertor
+import time
 
 # Set chromedriver
 options = Options()
 options.add_experimental_option("detach", True)
 os.environ['PATH'] = "/Users/hugotorche/SeleniumDriver"
 driver = webdriver.Chrome("chromedriver", options=options)
+driver.set_window_size(1400, 1400)
 wait = WebDriverWait(driver, 20)
 
-# Define click function
+# Define some functions
 def click(path):
     wait.until(EC.element_to_be_clickable((By.XPATH, path))).click()
 
@@ -59,7 +62,11 @@ click(last_week_path)
 display_button_path = "/html/body/div[3]/div/div/div[3]/div/button[2]"
 click(display_button_path)
 
-# Look at first post
-first_post = wait.until(EC.presence_of_element_located((By.CSS_SELECTOR, "input[class='pt1 mb2 artdeco-card']")))
-text = wait.until(EC.presence_of_element_located((By.CLASS_NAME, "break-words")))
-print(text)
+# Look at one post and get the info
+time.sleep(10)
+first_post = driver.find_elements(By.CSS_SELECTOR, 'div.pt1.mb2.artdeco-card')[2]
+post_id = first_post.find_element(By.TAG_NAME, 'div').get_attribute('data-urn').split(":")[-1]
+post_date = convertor(post_id)
+post_author = first_post.find_element(By.CSS_SELECTOR, "span.update-components-actor__name.t-14.t-bold.hoverable-link-text.t-black").text
+author_job = first_post.find_element(By.CSS_SELECTOR, "span.update-components-actor__description.t-12.t-normal.t-black--light").text
+post_text = first_post.find_element(By.CSS_SELECTOR, "div.update-components-text.relative.feed-shared-update-v2__commentary").text
