@@ -7,7 +7,9 @@ from selenium.webdriver.support import expected_conditions as EC
 import os
 import json
 from datefunc import convertor
+from datetime import datetime
 import time
+import pandas as pd
 
 # Set chromedriver
 options = Options()
@@ -47,8 +49,9 @@ try: driver.find_element(By.XPATH, skip_button_path).click()
 except: pass
 
 # Search word
+word = "L'Occitane"
 search_bar_path = "/html/body/div[6]/header/div/div/div/div[1]/input"
-send_keys(search_bar_path, "L'Occitane", Keys.RETURN)
+send_keys(search_bar_path, word, Keys.RETURN)
 
 # All posts
 posts_button_path = "/html/body/div[6]/div[3]/div[2]/section/div/nav/div/ul/li[1]/button"
@@ -62,11 +65,32 @@ click(last_week_path)
 display_button_path = "/html/body/div[3]/div/div/div[3]/div/button[2]"
 click(display_button_path)
 
-# Look at one post and get the info
+# Wait and init target DataFrame
 time.sleep(10)
-first_post = driver.find_elements(By.CSS_SELECTOR, 'div.pt1.mb2.artdeco-card')[2]
-post_id = first_post.find_element(By.TAG_NAME, 'div').get_attribute('data-urn').split(":")[-1]
-post_date = convertor(post_id)
-post_author = first_post.find_element(By.CSS_SELECTOR, "span.update-components-actor__name.t-14.t-bold.hoverable-link-text.t-black").text
-author_job = first_post.find_element(By.CSS_SELECTOR, "span.update-components-actor__description.t-12.t-normal.t-black--light").text
-post_text = first_post.find_element(By.CSS_SELECTOR, "div.update-components-text.relative.feed-shared-update-v2__commentary").text
+cols = ['post_id', 'post_date', 'post_author', 'author_type', 'author_title', 'post_text']
+df = pd.DataFrame(data=None, columns=cols)
+
+# Loop through first posts
+number_of_posts = 5
+for i in range(0, number_of_posts):
+    post = driver.find_elements(By.CSS_SELECTOR, 'div.pt1.mb2.artdeco-card')[i]
+
+    post_id = post.find_element(By.TAG_NAME, 'div').get_attribute('data-urn').split(":")[-1]
+    post_date = convertor(post_id)
+    today_date = datetime.today().strftime('%Y%m%d')
+
+    post_author = post.find_element(By.CSS_SELECTOR, "span.update-components-actor__name.t-14.t-bold.hoverable-link-text.t-black").text
+    author_type = post.find_element(By.XPATH, "div/div/div[2]/a/div[2]/span").get_attribute('data-entity-hovercard-id')
+    author_type = 'Company' if 'Company' in author_type else 'Profile'
+
+    author_title = post.find_element(By.CSS_SELECTOR, "span.update-components-actor__description.t-12.t-normal.t-black--light").text
+    post_text = post.find_element(By.CSS_SELECTOR, "div.update-components-text.relative.feed-shared-update-v2__commentary").text
+
+    lst = [post_id, post_date, post_author, author_type, author_title, post_text]
+    df_i = pd.DataFrame([lst], columns=cols)
+    df =  pd.concat([df, df_i])
+
+# Save DataFrame
+word = word.lower().replace("'", "")
+df.to_csv(f'linkedin_{word}_{today_date}.csv', index=False, sep='')
+
