@@ -1,12 +1,24 @@
+# https://www.primates.dev/find-all-urls-of-a-website-in-a-few-seconds-python/
+
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
 from bs4 import BeautifulSoup as Soup
 import pandas as pd
 import hashlib
+import psycopg2
 import os
+from sqlalchemy import create_engine
+from datetime import datetime
+
+# Connect to DB
+with open('/Users/hugotorche/KeyVault/db_pass.txt') as f:
+    pwd = f.readlines()[0]
+conn_string = f"postgresql://hugotorche:{pwd}@localhost:5432/DWH"
+db = create_engine(conn_string)
+conn = db.connect()
 
 # Pass the headers you want to retrieve from the xml such as ["loc", "lastmod"]
-def parse_sitemap(url,headers):
+def parse_sitemap(brand,url,headers):
 
     # Set chromedriver and get page
     options = Options()
@@ -16,13 +28,17 @@ def parse_sitemap(url,headers):
     driver.get(url)
     html = driver.page_source
 
+    # If local HTML file: read next 3 lines: 
+    # with open(r'/Users/hugotorche/VSCode/local-bot/product-pricing/loccitane_fr_prod_urls.html', "r") as f:
+        # html = f.read()
+
     # BeautifulSoup to parse the document
     soup = Soup(html,'lxml')
 
     # find all the <url> tags in the document
     urls = soup.findAll('url')
     sitemaps = soup.findAll('sitemap')
-    new_list = ["Source"] + headers
+    new_list = ["source"] + headers
     panda_out_total = pd.DataFrame([], columns=new_list)
 
     if not urls and not sitemaps:
@@ -60,7 +76,18 @@ def parse_sitemap(url,headers):
     # If recursive then merge recursive dataframe
     if not panda_out_total.empty:
         panda_out = pd.concat([panda_out, panda_out_total], ignore_index=True)
+    
+    # Save as csv for DB upload
+    panda_out['brand'] = brand
+    panda_out['sitemap'] = url
+    panda_out['loading_date'] = datetime.today().strftime('%Y-%m-%d')
+    panda_out.to_csv(f'product-pricing/archives/{brand}_urls.csv', index=False)
+    panda_out.to_sql('f_website_urls', con=conn, if_exists='append',index=False,schema='public')
 
     return panda_out
 
-print(parse_sitemap('https://fr.loccitane.com/sitemap_0-product.xml',["loc", "lastmod"]))
+brand = 'lancome'
+url = 'https://www.lancome.fr/sitemap_0-product.xml'
+
+print(parse_sitemap(brand, url,["loc"]))
+
