@@ -2,9 +2,9 @@
 from get_urls import parse_sitemap
 
 # Run function to test the result
-brand = 'loccitane'
+brand = 'chanel'
 country = 'japan'
-url = 'https://jp.loccitane.com/sitemap_0.xml'
+url = 'https://www.chanel.com/jp/sitemap.xml'
 df = parse_sitemap(brand, country, url,["loc"])
 
 def test_existing_volume():
