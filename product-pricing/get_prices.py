@@ -39,7 +39,7 @@ df = pd.DataFrame(data=None, columns=cols)
 
 for i in range(0,2):
 
-    # Get product and price https://www.chanel.com/jp/fashion/p/AS4231B1308194305/small-flap-bag-lambskin-gold-tone-metal/#disclaimer-text
+    # Get product and price
     product = df_db['loc'][i]
     driver.get(product)
     try: 
