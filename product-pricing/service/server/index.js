@@ -1,3 +1,4 @@
+// run node index.js to start server
 const express = require("express");
 const app = express();
 const cors = require("cors");
@@ -10,7 +11,7 @@ app.use(express.json());
 //get all prices
 app.get("/prices", async(req, res) => {
     try {
-        const prices = await pool.query("SELECT * FROM PUBLIC.F_WEBSITE_PRICES P INNER JOIN PUBLIC.F_WEBSITE_URLS U ON P.PRODUCT = U.LOC")
+        const prices = await pool.query("SELECT * FROM PUBLIC.F_WEBSITE_PRICES P INNER JOIN PUBLIC.F_WEBSITE_URLS U ON P.URL = U.LOC")
         res.json(prices.rows)
     } catch (err) {
         console.error(err.message)
@@ -21,7 +22,7 @@ app.get("/prices", async(req, res) => {
 app.get("/prices/:country/:brand", async(req, res) => {
     try {
         const { country, brand } = req.params;
-        const prices = await pool.query("SELECT * FROM PUBLIC.F_WEBSITE_PRICES P INNER JOIN PUBLIC.F_WEBSITE_URLS U ON P.PRODUCT = U.LOC WHERE COUNTRY = $1 AND BRAND = $2", [country, brand])
+        const prices = await pool.query("SELECT * FROM PUBLIC.F_WEBSITE_PRICES P INNER JOIN PUBLIC.F_WEBSITE_URLS U ON P.URL = U.LOC WHERE COUNTRY = $1 AND BRAND = $2", [country, brand])
         res.json(prices.rows)
     } catch (err) {
         console.error(err.message)

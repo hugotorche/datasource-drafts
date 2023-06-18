@@ -1,3 +1,4 @@
+# Too slow => Use puppeteer instead
 from sqlalchemy import create_engine
 import pandas as pd
 from selenium import webdriver
