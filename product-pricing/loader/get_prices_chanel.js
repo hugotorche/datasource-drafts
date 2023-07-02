@@ -1,9 +1,11 @@
 // Setting modules and variables
+const loading_date_price = require('./delta.js');
 const puppeteer = require('puppeteer');
 const fs = require('fs');
 const { Client } = require('pg');
 const passwordFilePath = '/Users/hugotorche/KeyVault/db_pass.txt';
 const password = fs.readFileSync(passwordFilePath, 'utf8');
+const country = process.argv[2];
 
 (async () => {
   // Set up Puppeteer
@@ -24,9 +26,10 @@ const password = fs.readFileSync(passwordFilePath, 'utf8');
   // Send DB query
   const sql = `
     SELECT *
-    FROM public.f_website_urls
-    WHERE brand = 'chanel'
-    AND country = 'france'
+    FROM public.f_website_urls url
+    INNER JOIN public.f_annual_rates ra ON url.country = ra.country
+    WHERE url.brand = 'chanel'
+    AND url.country = '${country}'
     ORDER BY RANDOM();
   `;
   const dbResult = await client.query(sql);
@@ -59,7 +62,9 @@ const password = fs.readFileSync(passwordFilePath, 'utf8');
       category_url: category_url,
       product: null,
       pricenum: null,
-      category: null
+      category: null,
+      loading_date_price: loading_date_price,
+      price_eur: null
     };
 
     try {
@@ -96,10 +101,13 @@ const password = fs.readFileSync(passwordFilePath, 'utf8');
       dataItem.product = product.toLowerCase();
       dataItem.pricenum = parseFloat(price.replace(/[^0-9.]/g, "")); // Only keeping numerical characters from price variable
       dataItem.category = category.toLowerCase();
+      dataItem.loading_date_price = loading_date_price;
+      dataItem.price_eur = dataItem.pricenum / urls[i].rate
       data.push(dataItem);
 
     } catch (error) {
-      console.log('Error occurred for URL:', url);
+      console.error(error);
+      /*console.log('Error occurred for URL:', url);*/
     }
   }
 
@@ -109,12 +117,12 @@ const password = fs.readFileSync(passwordFilePath, 'utf8');
   // Insert data into the "f_website_prices" table
   for (const item of data) {
   const query = `
-    INSERT INTO public.f_website_prices (url, product_url, category_url, product, price, category)
-    VALUES ($1, $2, $3, $4, $5, $6)
+    INSERT INTO public.f_website_prices (url, product_url, category_url, product, price, category, loading_date_price, price_eur)
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
     ON CONFLICT (url)
-    DO UPDATE SET product = EXCLUDED.product, price = EXCLUDED.price, category = EXCLUDED.category;
+    DO UPDATE SET product = EXCLUDED.product, price = EXCLUDED.price, category = EXCLUDED.category, loading_date_price = EXCLUDED.loading_date_price, price_eur = EXCLUDED.price_eur;
   `;
-  const values = [item.url, item.product_url, item.category_url, item.product, item.pricenum, item.category];
+  const values = [item.url, item.product_url, item.category_url, item.product, item.pricenum, item.category, item.loading_date_price, item.price_eur];
 
   client.query(query, values, (error, result) => {
     if (error) {

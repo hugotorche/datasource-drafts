@@ -6,7 +6,9 @@ const columns = [
     { field: 'brand', headerName: 'brand', width: 200 },
     { field: 'product', headerName: 'product', width: 400 },
     { field: 'category', headerName: 'category', width: 200 },
-    { field: 'price', headerName: 'price', width: 200 } ]
+    { field: 'price', headerName: 'price', width: 200 },
+    { field: 'loading_date_price', headerName: 'date', width: 200 },
+    { field: 'price_eur', headerName: 'price €', width: 200 } ]
 
 const Grid = () => {
 
