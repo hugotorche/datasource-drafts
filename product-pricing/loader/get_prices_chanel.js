@@ -26,7 +26,7 @@ const password = fs.readFileSync(passwordFilePath, 'utf8');
     SELECT *
     FROM public.f_website_urls
     WHERE brand = 'chanel'
-    AND country = 'japan'
+    AND country = 'france'
     ORDER BY RANDOM();
   `;
   const dbResult = await client.query(sql);
