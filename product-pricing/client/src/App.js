@@ -10,13 +10,13 @@ function App() {
   return (
   <Router>
     <Fragment>
-      <div>
-        <ResponsiveAppBar />
-      </div>
-        <Routes>
-          <Route path="/home" element={<HomePage />} />
-          <Route path="/data" element={<DataPage />} />
-        </Routes>
+        <div>
+          <ResponsiveAppBar />
+        </div>
+          <Routes>
+            <Route path="/home" element={<HomePage />} />
+            <Route path="/data" element={<DataPage />} />
+          </Routes>
     </Fragment>
   </Router>
   );

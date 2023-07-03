@@ -14,7 +14,7 @@ import Tooltip from '@mui/material/Tooltip';
 import MenuItem from '@mui/material/MenuItem';
 import Logo from './logo.png';
 
-const pages = ['Home', 'Data', 'Dashboard', 'Info'];
+const pages = ['home', 'data', 'dashboard', 'info'];
 
 export function ResponsiveAppBar() {
   const navigate = useNavigate();

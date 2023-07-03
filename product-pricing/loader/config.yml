@@ -1,0 +1,10 @@
+chanel:
+  url_pattern_product: /.*\/([^\/]+)/
+  product_element: .product-details__title
+  price_element: .product-details__price
+
+dior:
+  url_pattern_product: /-(.*)/
+  product_element: .Titles_title__PAVsd
+  price_element: .variation-option-price
+  

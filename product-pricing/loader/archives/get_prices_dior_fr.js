@@ -1,9 +1,11 @@
 // Setting modules and variables
+const loading_date_price = require('../delta.js');
 const puppeteer = require('puppeteer');
 const fs = require('fs');
 const { Client } = require('pg');
 const passwordFilePath = '/Users/hugotorche/KeyVault/db_pass.txt';
 const password = fs.readFileSync(passwordFilePath, 'utf8');
+const country = process.argv[2];
 
 (async () => {
   // Set up Puppeteer
