@@ -1,2 +1,3 @@
 env variables: 
-country
+country -> focus japan
+brand -> chanel, dior
