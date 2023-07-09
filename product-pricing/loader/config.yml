@@ -1,10 +1,23 @@
 chanel:
   url_pattern_product: /.*\/([^\/]+)/
+  url_pattern_category: /\/\/.*\/\w{2}\/(.*?)\//
   product_element: .product-details__title
   price_element: .product-details__price
+  category_element:
+  category_sub_element:
 
 dior:
   url_pattern_product: /-(.*)/
+  url_pattern_category:
   product_element: .Titles_title__PAVsd
   price_element: .variation-option-price
-  
+  category_element: .desktop-navigation-tab--open
+  category_sub_element: a
+
+jomalone:
+  url_pattern_product: /.*\/([^\/]+)/
+  url_pattern_category: /.*\/([^\/]+)\/[^\/]+/
+  product_element: .js-product-sub-display-name
+  price_element: .js-product-original-price
+  category_element: .elc-breadcrumbs-item 
+  category_sub_element: span

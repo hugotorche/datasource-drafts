@@ -1,11 +1,9 @@
 // Setting modules and variables
-const puppeteer = require('puppeteer');
+const product_urls = require('./urls_filter.js');
 const fs = require('fs');
-const yaml = require('js-yaml');
-const { Client } = require('pg');
-const passwordFilePath = '/Users/hugotorche/KeyVault/db_pass.txt';
-const password = fs.readFileSync(passwordFilePath, 'utf8');
+const puppeteer = require('puppeteer');
 const loading_date_price = require('./delta.js');
+const yaml = require('js-yaml');
 const country = process.argv[2];
 const brand = process.argv[3];
 
@@ -16,9 +14,14 @@ const config = yaml.load(configData);
 const properties = config[brand];
 
 // Define the properties
-const url_pattern_product = properties.url_pattern_product;
-const product_element = properties.product_element;
-const price_element = properties.price_element;
+const {
+  url_pattern_product,
+  url_pattern_category,
+  product_element,
+  price_element,
+  category_element,
+  category_sub_element
+} = properties;
 
 (async () => {
   // Set up Puppeteer
@@ -26,31 +29,8 @@ const price_element = properties.price_element;
   const page = await browser.newPage();
   await page.setViewport({ width: 1400, height: 1400 });
 
-  // Connect to DB
-  const client = new Client({
-    user: 'hugotorche',
-    password: password,
-    host: 'localhost',
-    port: 5432,
-    database: 'DWH'
-  });
-  await client.connect();
-
-  // Send DB query
-  const sql = `
-    SELECT *
-    FROM public.f_website_urls url
-    INNER JOIN public.f_annual_rates ra ON url.country = ra.country
-    WHERE url.brand = '${brand}'
-    AND url.country = '${country}'
-    ORDER BY RANDOM();
-  `;
-  const dbResult = await client.query(sql);
-
-  // Filter on Product urls
-  const rows_product = dbResult.rows.filter(row => row.loc.includes('/p/') ||  row.loc.includes('/products/'));
-  const urls = rows_product.filter(row => !row.loc.includes('look'));
-
+  // Get product urls from DB
+  const urls = await product_urls(country, brand);
   const delay = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 
   // Init target Array
@@ -60,7 +40,9 @@ const price_element = properties.price_element;
   for (let i = 0; i < 10; i++) {
     console.log('Product ',i);
     const url = urls[i].loc;
+    console.log(url);
     const decoded_url = brand == 'dior' ? decodeURI(url) : url;
+
     // Get Product for url
     const product_url = decoded_url.match(eval(url_pattern_product))[1];
 
@@ -68,18 +50,18 @@ const price_element = properties.price_element;
     let category_url;
     if (brand == 'dior') {
       const categoryMapping = {
-        フレグランス: "フレグランス",
+        フレグランス: "フレグランス", パルファン: "フレグランス",
         スプレー: "スプレー",
         キャンドル: "キャンドル",
         パウダ: "パウダ",
-        バーム:"スキンケア",
-        肌:"スキンケア"
-
+        バーム:"スキンケア", 肌:"スキンケア",
+        ソープ: "ソープ",
+        ボディ:"ボディケア",
+        リップスティック: "フェイスケア", エージング: "フェイスケア"
       };
       category_url = Object.keys(categoryMapping).find(key => decoded_url.includes(key)) || "None";  
     } else {
-      const c_pattern = /\/\/.*\/\w{2}\/(.*?)\//;
-      category_url = url.match(c_pattern)[1];
+      category_url = decoded_url.match(eval(url_pattern_category))[1];
     }
 
     await page.goto(url);
@@ -105,9 +87,9 @@ const price_element = properties.price_element;
 
       // Get highlighted category
       let category;
-      if (brand == 'dior') {
-        const categoryElement = await page.waitForSelector('.desktop-navigation-tab--open', { visible: true });
-        category = await categoryElement.$eval('a', (element) => element.getAttribute('aria-label'));
+      if (brand != 'chanel') {
+        const categoryElement = await page.waitForSelector(String(category_element), { visible: true }, {index: 1});
+        category = await categoryElement.$eval(String(category_sub_element), (element) => element.getAttribute('aria-label'));
       } else {
         category = await page.evaluate(() => {
           const xpath = '//*[@id="main-navigation"]/ul[1]';
