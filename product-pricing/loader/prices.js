@@ -1,5 +1,5 @@
 // Setting modules and variables
-const product_urls = require('./urls_filter.js');
+const { product_urls, send_prices, close_db } = require('./db.js');
 const fs = require('fs');
 const puppeteer = require('puppeteer');
 const loading_date_price = require('./delta.js');
@@ -37,7 +37,7 @@ const {
   const data = [];
 
   // Scrape data
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < 5; i++) {
     console.log('Product ',i);
     const url = urls[i].loc;
     console.log(url);
@@ -127,30 +127,12 @@ const {
       console.log('Error occurred for URL:', url);
     }
   }
-
-  // Print the result
+  
+  // Print the result and send data to db
   console.log(data);
+  await send_prices(data);
 
-  // Insert data into the "f_website_prices" table
-  for (const item of data) {
-    const query = `
-    INSERT INTO public.f_website_prices (url, product_url, category_url, product, price, category, loading_date_price, price_eur)
-    VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-    ON CONFLICT (url)
-    DO UPDATE SET product = EXCLUDED.product, price = EXCLUDED.price, category = EXCLUDED.category, loading_date_price = EXCLUDED.loading_date_price, price_eur = EXCLUDED.price_eur;
-  `;
-  const values = [item.url, item.product_url, item.category_url, item.product, item.pricenum, item.category, item.loading_date_price, item.price_eur];
-
-  client.query(query, values, (error, result) => {
-    if (error) {
-      console.error('Error inserting data:', error);
-    } else {
-      console.log('Data inserted or updated successfully');
-    }
-  });
-  }
-
-  // Close browser and db connection
+  // Close db connection and browser
   await browser.close();
-  client.end();
+  await close_db();
 })();
