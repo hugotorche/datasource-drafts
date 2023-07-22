@@ -1,5 +1,6 @@
 // Setting modules and variables
 const { product_urls, send_prices, close_db } = require('./db.js');
+const { get_segment_JP, get_segment_EN, segment_EN_to_JP} = require('./segment.js');
 const fs = require('fs');
 const puppeteer = require('puppeteer');
 const loading_date_price = require('./delta.js');
@@ -49,17 +50,9 @@ const {
     // Get Category for url
     let category_url;
     if (brand == 'dior') {
-      const categoryMapping = {
-        フレグランス: "フレグランス", パルファン: "フレグランス",
-        スプレー: "スプレー",
-        キャンドル: "キャンドル",
-        パウダ: "パウダ",
-        バーム:"スキンケア", 肌:"スキンケア",
-        ソープ: "ソープ",
-        ボディ:"ボディケア",
-        リップスティック: "フェイスケア", エージング: "フェイスケア"
-      };
-      category_url = Object.keys(categoryMapping).find(key => decoded_url.includes(key)) || "None";  
+      const segment_EN = await get_segment_EN(decoded_url);
+      const segment_JP = await get_segment_JP(decoded_url);
+      category_url = segment_EN;  
     } else {
       category_url = decoded_url.match(eval(url_pattern_category))[1];
     }
@@ -88,10 +81,14 @@ const {
       // Get highlighted category
       let category;
       if (brand != 'chanel') {
+        try {
         // category = await categoryElement.$eval(String(category_sub_element), (element) => element.getAttribute('aria-label'));
         const categoryElement = await page.waitForSelector(String(category_element), { visible: true });
         const textElement = await page.evaluate((element) => element.textContent, categoryElement);
-        category = textElement.match(eval(pattern_category))[1];
+        const matchElement = await get_segment_EN(textElement.match(eval(pattern_category))[1]);
+        category = matchElement;
+      }
+        catch (error) {category = "None";}
       } else {
         category = await page.evaluate(() => {
           const xpath = '//*[@id="main-navigation"]/ul[1]';
@@ -119,7 +116,7 @@ const {
       dataItem.product_url = product_url.replaceAll("-"," ");
       dataItem.product = product.toLowerCase();
       dataItem.pricenum = parseFloat(price.replace(/[^0-9.]/g, "")); // Only keeping numerical characters from price variable
-      dataItem.category = category.toLowerCase();
+      dataItem.category = category.toLowerCase() == "none" ? segment_JP : category;
       dataItem.loading_date_price = loading_date_price;
       dataItem.price_eur = dataItem.pricenum / urls[i].rate;
       data.push(dataItem);
