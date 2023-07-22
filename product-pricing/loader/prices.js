@@ -1,6 +1,6 @@
 // Setting modules and variables
 const { product_urls, send_prices, close_db } = require('./db.js');
-const { get_segment_JP, get_segment_EN, segment_EN_to_JP} = require('./segment.js');
+const { get_segment_JP, get_segment_EN, segment_EN_to_JP, segment_JP_to_EN} = require('./segment.js');
 const fs = require('fs');
 const puppeteer = require('puppeteer');
 const loading_date_price = require('./delta.js');
@@ -17,11 +17,11 @@ const properties = config[brand];
 // Define the properties
 const {
   url_pattern_product,
-  url_pattern_category,
+  url_pattern_segment,
   product_element,
   price_element,
-  category_element,
-  pattern_category
+  segment_element,
+  pattern_segment
 } = properties;
 
 (async () => {
@@ -38,23 +38,23 @@ const {
   const data = [];
 
   // Scrape data
-  for (let i = 0; i < 2; i++) {
+  for (let i = 0; i < 1; i++) {
     console.log('Product ',i);
     const url = urls[i].loc;
     const decoded_url = brand == 'dior' ? decodeURI(url) : url;
     console.log(decoded_url);
 
-    // Get Product for url
-    const product_url = decoded_url.match(eval(url_pattern_product))[1];
+    // Get Product from url
+    const product_url = decoded_url.match(eval(url_pattern_product))[1].replaceAll("-"," ");
 
-    // Get Category for url
-    let category_url;
+    // Get Segment from url
+    let segment_url;
     if (brand == 'dior') {
-      const segment_EN = await get_segment_EN(decoded_url);
-      const segment_JP = await get_segment_JP(decoded_url);
-      category_url = segment_EN;  
-    } else {
-      category_url = decoded_url.match(eval(url_pattern_category))[1];
+      const segmentFunc = await get_segment_JP(decoded_url);
+      segment_url = segmentFunc;  
+    } else if (brand == 'chanel') {
+      const segment_en = decoded_url.match(eval(url_pattern_segment))[1];
+      const segment_jp = await segment_EN_to_JP(segment_en);
     }
 
     await page.goto(url);
@@ -62,13 +62,13 @@ const {
 
     const dataItem = {
       url: url,
-      product_url: product_url,
-      category_url: category_url,
-      product: null,
+      product_jp: null,
+      product_en: null,
+      segment_jp: null,
+      segment_en: null,
       pricenum: null,
-      category: null,
+      price_eur: null,
       loading_date_price: loading_date_price,
-      price_eur: null
     };
 
     try {
@@ -78,47 +78,33 @@ const {
       const priceElement = await page.waitForSelector(String(price_element), { visible: true });
       const price = await page.evaluate(element => element.textContent, priceElement);
 
-      // Get highlighted category
-      let category;
+      // Get highlighted segment
+      let segment;
       if (brand != 'chanel') {
         try {
-        // category = await categoryElement.$eval(String(category_sub_element), (element) => element.getAttribute('aria-label'));
-        const categoryElement = await page.waitForSelector(String(category_element), { visible: true });
-        const textElement = await page.evaluate((element) => element.textContent, categoryElement);
-        const matchElement = await get_segment_EN(textElement.match(eval(pattern_category))[1]);
-        category = matchElement;
+        // segment = await segmentElement.$eval(String(segment_sub_element), (element) => element.getAttribute('aria-label'));
+        const segmentElement = await page.waitForSelector(String(segment_element), { visible: true });
+        const textElement = await page.evaluate((element) => element.textContent, segmentElement);
+        const matchElement = await get_segment_EN(textElement.match(eval(pattern_segment))[1]);
+        segment = matchElement;
       }
-        catch (error) {category = "None";}
+        catch (error) {segment = "None";}
       } else {
-        category = await page.evaluate(() => {
-          const xpath = '//*[@id="main-navigation"]/ul[1]';
-          const result = document.evaluate(xpath, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null);
-          const ul = result.singleNodeValue;
-  
-          if (!ul) {
-            return null;
-          }
-  
-          const liItems = Array.from(ul.querySelectorAll('li'));
-          for (const li of liItems) {
-            const span = li.querySelector('span[style]');
-  
-            if (span) {
-              return span.textContent.trim();
-            }
-          }
-  
-          return null;
-        });
+        const segmentElement = await get_segment_JP(product);
+        segment = segmentElement;
+        console.log(product);
+        console.log(segment);
       }
 
       // Push data items
-      dataItem.product_url = product_url.replaceAll("-"," ");
-      dataItem.product = product.toLowerCase();
+      dataItem.product_jp = product_url;
+      dataItem.product_en = product.toLowerCase();
+      dataItem.segment_jp = segment_jp;
+      dataItem.segment_en = segment_jp_en;
       dataItem.pricenum = parseFloat(price.replace(/[^0-9.]/g, "")); // Only keeping numerical characters from price variable
-      dataItem.category = category.toLowerCase() == "none" ? segment_JP : category;
-      dataItem.loading_date_price = loading_date_price;
       dataItem.price_eur = dataItem.pricenum / urls[i].rate;
+      dataItem.loading_date_price = loading_date_price;
+      
       data.push(dataItem);
 
     } catch (error) {
