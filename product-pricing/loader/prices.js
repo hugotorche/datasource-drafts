@@ -25,7 +25,7 @@ const {
 
 (async () => {
   // Set up Puppeteer
-  const browser = await puppeteer.launch({ headless: false });
+  const browser = await puppeteer.launch({ headless: false, args: ['--start-fullscreen'] });
   const page = await browser.newPage();
   await page.setViewport({ width: 1400, height: 1400 });
 
@@ -37,7 +37,7 @@ const {
   const data = [];
 
   // Scrape data
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 2; i++) {
     console.log('Product ',i);
     const url = urls[i].loc;
     console.log(url);
@@ -88,8 +88,11 @@ const {
       // Get highlighted category
       let category;
       if (brand != 'chanel') {
-        const categoryElement = await page.waitForSelector(String(category_element), { visible: true }, {index: 1});
-        category = await categoryElement.$eval(String(category_sub_element), (element) => element.getAttribute('aria-label'));
+        // const categoryElement = await page.waitForSelector(String(category_element), { visible: true }, {index: 1});
+        // category = await categoryElement.$eval(String(category_sub_element), (element) => element.getAttribute('aria-label'));
+        const categoryElement = await page.waitForSelector(String(category_element), { visible: true });
+        const secondLiText = await page.evaluate((element) => element.textContent, categoryElement);
+        category = secondLiText.match(eval(/\s+\S+\s+(\S+)/))[1];
       } else {
         category = await page.evaluate(() => {
           const xpath = '//*[@id="main-navigation"]/ul[1]';
@@ -130,7 +133,7 @@ const {
   
   // Print the result and send data to db
   console.log(data);
-  await send_prices(data);
+  //await send_prices(data);
 
   // Close db connection and browser
   await browser.close();

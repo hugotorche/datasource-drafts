@@ -36,6 +36,8 @@ async function product_urls(country, brand) {
         urls = dbResult.rows.filter(row => row.loc.includes('/products/'));
     } else if (brand == 'chanel'){
         urls = dbResult.rows.filter(row => row.loc.includes('/p/') && !row.loc.includes('look'));
+    } else if (brand == 'lancome'){
+        urls = dbResult.rows.filter(row => row.loc.includes('.html'));
     }
     console.log('Urls retrieved successfully');
     return urls;
