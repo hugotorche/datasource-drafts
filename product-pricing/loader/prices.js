@@ -20,7 +20,7 @@ const {
   product_element,
   price_element,
   category_element,
-  category_sub_element
+  pattern_category
 } = properties;
 
 (async () => {
@@ -40,8 +40,8 @@ const {
   for (let i = 0; i < 2; i++) {
     console.log('Product ',i);
     const url = urls[i].loc;
-    console.log(url);
     const decoded_url = brand == 'dior' ? decodeURI(url) : url;
+    console.log(decoded_url);
 
     // Get Product for url
     const product_url = decoded_url.match(eval(url_pattern_product))[1];
@@ -88,11 +88,10 @@ const {
       // Get highlighted category
       let category;
       if (brand != 'chanel') {
-        // const categoryElement = await page.waitForSelector(String(category_element), { visible: true }, {index: 1});
         // category = await categoryElement.$eval(String(category_sub_element), (element) => element.getAttribute('aria-label'));
         const categoryElement = await page.waitForSelector(String(category_element), { visible: true });
-        const secondLiText = await page.evaluate((element) => element.textContent, categoryElement);
-        category = secondLiText.match(eval(/\s+\S+\s+(\S+)/))[1];
+        const textElement = await page.evaluate((element) => element.textContent, categoryElement);
+        category = textElement.match(eval(pattern_category))[1];
       } else {
         category = await page.evaluate(() => {
           const xpath = '//*[@id="main-navigation"]/ul[1]';
@@ -127,7 +126,7 @@ const {
 
     } catch (error) {
       console.log(error);
-      console.log('Error occurred for URL:', url);
+      console.log('Error occurred for URL:', decoded_url);
     }
   }
   

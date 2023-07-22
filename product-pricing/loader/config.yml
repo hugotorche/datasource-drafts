@@ -4,13 +4,15 @@ chanel:
   product_element: .product-details__title
   price_element: .product-details__price
   category_element:
+  pattern_category:
 
 dior:
   url_pattern_product: /-(.*)/
   url_pattern_category:
   product_element: .Titles_title__PAVsd
   price_element: .variation-option-price
-  category_element: .desktop-navigation-tab--open
+  category_element: .desktop-navigation-tabs__tab.desktop-navigation-tab--open
+  pattern_category: /(.+)/
 
 jomalone:
   url_pattern_product: /.*\/([^\/]+)/
@@ -18,6 +20,7 @@ jomalone:
   product_element: .js-product-sub-display-name
   price_element: .js-product-original-price
   category_element: .elc-breadcrumbs
+  pattern_category: /\s+\S+\s+\S+\s+(\S+)/
 
 lancome:
   url_pattern_product: /.*\/([^\/]+)\/[^\/]+/
@@ -25,3 +28,4 @@ lancome:
   product_element: .c-product-main__name
   price_element: .c-product-add-bag__price
   category_element: .c-breadcrumbs__list
+  pattern_category: /\s+\S+\s+(\S+)/
