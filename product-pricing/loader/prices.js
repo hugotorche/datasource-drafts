@@ -8,10 +8,10 @@ const country = process.argv[2];
 const brand = process.argv[3];
 
 // Get YAML properties
-const configPath = 'config.yml';
+const configPath = 'config-dev.yml';
 const configData = fs.readFileSync(configPath, 'utf8');
 const config = yaml.load(configData);
-const properties = config[brand];
+const properties = config['loader'][brand];
 
 // Define the properties
 const {
@@ -132,7 +132,7 @@ const {
   
   // Print the result and send data to db
   console.log(data);
-  //await send_prices(data);
+  await send_prices(data);
 
   // Close db connection and browser
   await browser.close();

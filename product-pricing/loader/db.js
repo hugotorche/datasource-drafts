@@ -3,6 +3,19 @@ const fs = require('fs');
 const { Client } = require('pg');
 const passwordFilePath = '/Users/hugotorche/KeyVault/db_pass.txt';
 const password = fs.readFileSync(passwordFilePath, 'utf8');
+const yaml = require('js-yaml');
+
+// Get YAML properties
+const configPath = 'config-dev.yml';
+const configData = fs.readFileSync(configPath, 'utf8');
+const config = yaml.load(configData);
+const properties = config['server'];
+// throw new Error("Stop!");
+
+// Define the properties
+const {
+    db
+  } = properties;
 
 // Connect to db
 const client = new Client({
@@ -10,7 +23,7 @@ const client = new Client({
     password: password,
     host: 'localhost',
     port: 5432,
-    database: 'DWH'
+    database: db
 });
 client.connect();
 
