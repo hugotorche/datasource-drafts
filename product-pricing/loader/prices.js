@@ -1,5 +1,6 @@
 // Setting modules and variables
 const { product_urls, send_prices, close_db } = require('./db.js');
+const { translateToEnglish } = require('./translate.js');
 const fs = require('fs');
 const puppeteer = require('puppeteer');
 const loading_date_price = require('./delta.js');
@@ -37,14 +38,17 @@ const {
   const data = [];
 
   // Scrape data
-  for (let i = 0; i < 2; i++) {
+  for (let i = 0; i < 1; i++) {
     console.log('Product ',i);
     const url = urls[i].loc;
     const decoded_url = brand == 'dior' ? decodeURI(url) : url;
     console.log(decoded_url);
 
-    // Get Product for url
-    const product_url = decoded_url.match(eval(url_pattern_product))[1];
+    // Get Product for url and adding translation for dior
+    const product_url_reg = decoded_url.match(eval(url_pattern_product))[1];
+    console.log(product_url_reg);
+    const product_url =  brand == 'dior' ? await translateToEnglish(product_url_reg) : product_url_reg;
+    console.log(product_url);
 
     // Get Category for url
     let category_url;
@@ -132,7 +136,7 @@ const {
   
   // Print the result and send data to db
   console.log(data);
-  await send_prices(data);
+  // await send_prices(data);
 
   // Close db connection and browser
   await browser.close();

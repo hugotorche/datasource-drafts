@@ -1,57 +1,48 @@
-const fs = require('fs');
 const axios = require('axios');
+const fs = require('fs');
+const { v4: uuidv4 } = require('uuid'); // Import uuid and use v4 method as uuidv4
 
 // Function to read the config from a JSON file
 function loadConfig() {
-  const configPath = '/Users/hugotorche/KeyVault/microsoft_translate_credentials.json';
-  const rawdata = fs.readFileSync(configPath);
+  const rawdata = fs.readFileSync('/Users/hugotorche/KeyVault/microsoft_translate_credentials.json');
   return JSON.parse(rawdata);
 }
 
 // Function to translate a string into English using Azure Cognitive Services
 async function translateToEnglish(textToTranslate) {
   const { subscription_key, endpoint, location } = loadConfig();
+  const path = '/translate';
+  const constructed_url = endpoint + path;
 
   const params = {
     'api-version': '3.0',
-    to: 'en', // English
+    'to': 'en'
   };
 
-  try {
-    const response = await axios.post(endpoint, 
-      [{
-        text: textToTranslate,
-      }],
-      {
-        params,
-        headers: {
-          'Ocp-Apim-Subscription-Key': subscription_key,
-          'Ocp-Apim-Subscription-Region': location,
-          'Content-Type': 'application/json',
-        },
-      }
-    );
+  const headers = {
+    'Ocp-Apim-Subscription-Key': subscription_key,
+    'Ocp-Apim-Subscription-Region': location,
+    'Content-type': 'application/json',
+    'X-ClientTraceId': uuidv4() // Use uuidv4() to generate a unique client trace id
+  };
 
-    console.log(response.data);
-    const translation = response.data[0].translations[0].text;
-    
-    return translation;
+  // You can pass more than one object in body.
+  const body = [{
+    'text': textToTranslate
+  }];
+
+  try {
+    const response = await axios.post(constructed_url, body, {
+      params,
+      headers
+    });
+    const responseText = await response.data[0].translations[0].text
+    return responseText;
   } catch (error) {
     console.error('Error translating text:', error);
     throw error;
   }
 }
-
-// Usage example:
-const textToTranslate = 'アンブル ニュイ フレグランス'; // JP text to translate
-
-translateToEnglish(textToTranslate)
-  .then((translation) => {
-    console.log('Translation:', translation);
-  })
-  .catch((error) => {
-    console.error('Error:', error);
-  });
 
 // Export the function so you can use it in other files
 module.exports = {
