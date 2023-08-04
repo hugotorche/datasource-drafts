@@ -36,7 +36,6 @@ async function product_urls(country, brand) {
         urls = dbResult.rows.filter(row => row.loc.includes('/products/'));
     } else if (brand == 'chanel'){
         urls = dbResult.rows.filter(row => row.loc.includes('/p/') && !row.loc.includes('look'));
-        urls = urls.filter(row => row.loc.includes('/skincare/') || row.loc.includes('/makeup/')  || row.loc.includes('/fragrance/'));
     } else if (brand == 'lancome'){
         urls = dbResult.rows.filter(row => row.loc.includes('.html') && !row.loc.includes('loyalty-program'));
     }
