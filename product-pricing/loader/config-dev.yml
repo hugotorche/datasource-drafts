@@ -13,9 +13,9 @@ loader:
   dior:
     url_pattern_product: /-(.*)/
     url_pattern_category:
-    product_element: .Titles_title__PAVsd
-    price_element: .variation-option-price
-    category_element: .desktop-navigation-tabs__tab.desktop-navigation-tab--open
+    product_element: .product-detail__name
+    price_element: .js-add-to-cart__price
+    category_element: .text-link.text-uppercase.d-flex.align-items-center.font-weight-bold
     pattern_category: /(.+)/
 
   jomalone:

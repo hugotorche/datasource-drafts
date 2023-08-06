@@ -45,10 +45,8 @@ const {
     console.log(decoded_url);
 
     // Get Product for url and adding translation for dior
-    const product_url_reg = decoded_url.match(eval(url_pattern_product))[1];
-    console.log(product_url_reg);
-    const product_url =  brand == 'dior' ? await translateToEnglish(product_url_reg) : product_url_reg;
-    console.log(product_url);
+    const product_en_reg = decoded_url.match(eval(url_pattern_product))[1];
+    const product_en =  brand == 'dior' ? await translateToEnglish(product_en_reg) : product_en_reg;
 
     // Get Category for url
     let category_url;
@@ -70,10 +68,10 @@ const {
 
     await page.goto(url);
     await delay(2000);
-
+    
     const dataItem = {
       url: url,
-      product_url: product_url,
+      product_en: product_en,
       category_url: category_url,
       product: null,
       pricenum: null,
@@ -105,7 +103,7 @@ const {
           if (!ul) {
             return null;
           }
-  
+
           const liItems = Array.from(ul.querySelectorAll('li'));
           for (const li of liItems) {
             const span = li.querySelector('span[style]');
@@ -120,8 +118,9 @@ const {
       }
 
       // Push data items
-      dataItem.product_url = product_url.replaceAll("-"," ");
-      dataItem.product = product.toLowerCase();
+      dataItem.product_en = product_en.replaceAll("-"," ");
+      dataItem.product_en = dataItem.product_en.replaceAll("  "," ");
+      dataItem.product = product.toLowerCase().replace(/\n/g, '');
       dataItem.pricenum = parseFloat(price.replace(/[^0-9.]/g, "")); // Only keeping numerical characters from price variable
       dataItem.category = category.toLowerCase();
       dataItem.loading_date_price = loading_date_price;
@@ -136,7 +135,7 @@ const {
   
   // Print the result and send data to db
   console.log(data);
-  // await send_prices(data);
+  await send_prices(data);
 
   // Close db connection and browser
   await browser.close();

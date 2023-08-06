@@ -62,12 +62,12 @@ async function product_urls(country, brand) {
         // Insert data into the "f_website_prices" table
         for (const item of data) {
             const query = `
-            INSERT INTO public.f_website_prices (url, product_url, category_url, product, price, category, loading_date_price, price_eur)
+            INSERT INTO public.f_website_prices (url, product_en, category_url, product, price, category, loading_date_price, price_eur)
             VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
             ON CONFLICT (url)
             DO UPDATE SET product = EXCLUDED.product, price = EXCLUDED.price, category = EXCLUDED.category, loading_date_price = EXCLUDED.loading_date_price, price_eur = EXCLUDED.price_eur;
             `;
-            const values = [item.url, item.product_url, item.category_url, item.product, item.pricenum, item.category, item.loading_date_price, item.price_eur];
+            const values = [item.url, item.product_en, item.category_url, item.product, item.pricenum, item.category, item.loading_date_price, item.price_eur];
 
             client.query(query, values);
             }
