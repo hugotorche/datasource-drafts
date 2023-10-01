@@ -1,0 +1,35 @@
+server:
+  db: DWH_DEV
+
+loader:
+  chanel:
+    url_pattern_product: /.*\/([^\/]+)/
+    url_pattern_category: /\/\/.*\/\w{2}\/(.*?)\//
+    product_element: .product-details__title
+    price_element: .product-details__price
+    category_element:
+    pattern_category:
+
+  dior:
+    url_pattern_product: /-(.*)/
+    url_pattern_category:
+    product_element: .product-detail__name
+    price_element: .js-add-to-cart__price
+    category_element: .text-link.text-uppercase.d-flex.align-items-center.font-weight-bold
+    pattern_category: /(.+)/
+
+  jomalone:
+    url_pattern_product: /.*\/([^\/]+)/
+    url_pattern_category: /.*\/([^\/]+)\/[^\/]+/
+    product_element: .js-product-sub-display-name
+    price_element: .js-product-original-price
+    category_element: .elc-breadcrumbs
+    pattern_category: /\s+\S+\s+\S+\s+(\S+)/
+
+  lancome:
+    url_pattern_product: /.*\/([^\/]+)\/[^\/]+/
+    url_pattern_category: /\/\/.+?\/(.+?)\//
+    product_element: .c-product-main__name
+    price_element: .c-product-add-bag__price
+    category_element: .c-breadcrumbs__list
+    pattern_category: /\s+\S+\s+(\S+)/
