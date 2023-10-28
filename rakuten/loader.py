@@ -9,6 +9,19 @@ import requests
 import pandas as pd
 from time import sleep
 from datetime import datetime
+from sqlalchemy import create_engine, Table
+from sqlalchemy.dialects.postgresql import insert
+
+db_connection = {
+    'user': 'hugotorche',
+    'password': 'REDACTED',
+    'host': 'rds.example.invalid',
+    'port': '5432',
+    'database': 'huto'
+}
+engine = create_engine(
+    f'postgresql+psycopg2://{db_connection["user"]}:{db_connection["password"]}@{db_connection["host"]}:{db_connection["port"]}/{db_connection["database"]}'
+)
 
 brand = sys.argv[1]
 current_date = datetime.today().strftime('%Y%m%d')
@@ -49,7 +62,7 @@ sleep(1)
 df_rows = []
 
 # Loop through the pages 
-for i in range(1, 4):
+for i in range(1, 2):
     url = 'https://app.rakuten.co.jp/services/api/IchibaItem/Search/20220601'
     payload = {'applicationId': 0,
            'hits': 30,
@@ -63,7 +76,6 @@ for i in range(1, 4):
     for i in resp['Items']:
         counter = counter + 1
         item = i['Item']
-        counter = counter + 1
 
         # Terminal status display
         print('【No.】' + PURPLE + str(counter) + ENDC)
@@ -92,8 +104,8 @@ for i in range(1, 4):
             'GENRE_ID': str(item['genreId']),
             'GENRE_NAME': str(df_genres.loc[df_genres['GENRE_ID'] == int(item['genreId']),'GENRE_NAME'].values[0]),
             'GIFT_FLAG': str(item['giftFlag']),
-            'REVIEW_AVERAGE': str(item['reviewAverage']),
-            'REVIEW_COUNT': str(item['reviewCount'])
+            'REVIEW_AVERAGE': float(item['reviewAverage']),
+            'REVIEW_COUNT': int(item['reviewCount'])
         }
         df_rows.append(d)
         sleep(0.1)
@@ -102,3 +114,17 @@ df = pd.DataFrame(data = df_rows, columns=['SOURCE', 'BRAND', 'ITEM_CODE', 'ITEM
                            'SHOP_NAME', 'SHOP_URL', 'GENRE_ID', 'GENRE_NAME', 'GIFT_FLAG',
                            'REVIEW_AVERAGE', 'REVIEW_COUNT'])
 df.to_csv(f'{current_date} - {brand}.csv', index=False)
+
+# Define an "INSERT ... ON CONFLICT" statement
+insert_stmt = insert('public.f_rakuten'.table).values(df)
+
+# Specify that you want to do nothing on conflict (i.e., skip conflicting rows)
+on_conflict_stmt = insert_stmt.on_conflict_do_nothing(index_elements=[f_rakuten.c.ITEM_CODE])
+
+# Execute the statement
+with engine.begin() as connection:
+    connection.execute(on_conflict_stmt)
+
+# to_sql(table_name, engine, if_exists='append', index=False, method='multi', chunksize=1000)
+
+print(f'Data has been sent to the PostgreSQL table: i')
