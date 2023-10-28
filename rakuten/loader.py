@@ -3,9 +3,16 @@
 # App: https://webservice.rakuten.co.jp/app/list
 # Git: https://github.com/DisneyAladdin/RakutenAPI/blob/master/r_api.py
 # Rakuten: https://search.rakuten.co.jp/search/mall/%E3%83%AD%E3%82%AF%E3%82%B7%E3%82%BF%E3%83%B3/
+
 import sys
 import requests
+import pandas as pd
 from time import sleep
+from datetime import datetime
+
+brand = sys.argv[1]
+current_date = datetime.today().strftime('%Y%m%d')
+
 PURPLE = '\033[35m'
 RED = '\033[31m'
 CYAN = '\033[36m'
@@ -14,21 +21,18 @@ OKGREEN = '\033[92m'
 WARNING = '\033[93m'
 FAIL = '\033[91m'
 ENDC = '\033[0m'
-# args = sys.argv
-# shopName = args[1]
+
 counter = 0
 url = 'https://app.rakuten.co.jp/services/api/IchibaItem/Search/20220601'
-keykey = 'estee lauder'
 payload = {'applicationId': 0,
            'hits': 30,
-           'keyword': keykey, # ロクシタン
-           # 'shopCode': shopName,
+           'keyword': brand, # Brands can be lowercase english or japanese
            'page': 1,
            'postageFlag': 1
            }
 r = requests.get(url, params=payload)
 resp = r.json()
-# print(resp['Items'][1])
+
 print("【num of item】", resp['count'])
 total = int(resp['count'])
 Max = int(total/30 + 1)
@@ -42,42 +46,59 @@ if Max > 100:
 print('-'*40)
 sleep(1)
 
-a = open(f'{keykey}.csv','w')
-a.write('SOURCE,BRAND,ITEM_CODE,ITEM_NAME,PRICE,ITEM_URL,SHOP_NAME,SHOP_URL,GENRE_ID,GIFT_FLAG,REIVEW_AVERAGE,REVIEW_COUNT\n')
-# Default..........Max+1
-for i in range(1, Max+1):
+df_rows = []
+
+# Loop through the pages 
+for i in range(1, 4):
     url = 'https://app.rakuten.co.jp/services/api/IchibaItem/Search/20220601'
     payload = {'applicationId': 0,
            'hits': 30,
-           'keyword': keykey, # ロクシタン
-           # 'shopCode': shopName,
+           'keyword': brand,
            'page': 1,
            'postageFlag': 1
            }
     r = requests.get(url, params=payload)
     resp = r.json()
+
     for i in resp['Items']:
         counter = counter + 1
-        print('【No.】' + PURPLE + str(counter) + ENDC)
         item = i['Item']
-        name = item['itemName']
-        if len(name) >= 30:
-            # 文字列の長さが３５文字以上であれば３５文字以降は省略
-            print('【Name】' + OKGREEN + str(name[:30]) + '...' + ENDC)
-        else:
-            print('【Name】' + OKGREEN + str(item['itemName']) + ENDC)
+        counter = counter + 1
+
+        # Terminal status display
+        print('【No.】' + PURPLE + str(counter) + ENDC)
+        print('【Name】' + OKGREEN + str(item['itemName']) + ENDC)
         print('【Price】' + CYAN + '¥' + str(item['itemPrice']) + ENDC)
-        # ポイント分（４倍）を差し引く
-        price = int(item['itemPrice'])
         print('【URL】', item['itemUrl'])
-        URL = item['itemUrl']
         print('【shop】', item['shopName'])
-        text = item['itemCaption']
-        # print text
-        a.write('RAKUTEN ICHIBA' + ',' + str(keykey).upper() + ',' +
-                str(item['itemCode']) + ',' + str(name) + ',' + str(price) + ',' + str(URL) + ',' +
-                str(item['shopName']) + ',' + str(item['shopUrl']) + ',' + str(item['genreId']) + ',' +
-                str(item['giftFlag']) + ',' + str(item['reviewAverage']) + ',' + str(item['reviewCount']) + '\n')
-        print('')
+        print('-'*40)
+
+        # Get genres from csv loading 
+        df_genres = pd.read_csv('genres_map.csv')
+        df_genres['GENRE_ID'] = df_genres['GENRE_ID'].astype(int)
+        print('【Genre Id】', item['genreId'])
+        print('【Genre Name】', str(df_genres.loc[df_genres['GENRE_ID'] == int(item['genreId']),'GENRE_NAME'].values[0]))
+        
+        # Append row data to df 
+        d = {
+            'SOURCE': 'RAKUTEN ICHIBA',
+            'BRAND': str(brand).upper(),
+            'ITEM_CODE': str(item['itemCode']),
+            'ITEM_NAME': str(item['itemName']),
+            'PRICE': int(item['itemPrice']),
+            'ITEM_URL': str(item['itemUrl']),
+            'SHOP_NAME': str(item['shopName']),
+            'SHOP_URL': str(item['shopUrl']),
+            'GENRE_ID': str(item['genreId']),
+            'GENRE_NAME': str(df_genres.loc[df_genres['GENRE_ID'] == int(item['genreId']),'GENRE_NAME'].values[0]),
+            'GIFT_FLAG': str(item['giftFlag']),
+            'REVIEW_AVERAGE': str(item['reviewAverage']),
+            'REVIEW_COUNT': str(item['reviewCount'])
+        }
+        df_rows.append(d)
         sleep(0.1)
-a.close()
+
+df = pd.DataFrame(data = df_rows, columns=['SOURCE', 'BRAND', 'ITEM_CODE', 'ITEM_NAME', 'PRICE', 'ITEM_URL',
+                           'SHOP_NAME', 'SHOP_URL', 'GENRE_ID', 'GENRE_NAME', 'GIFT_FLAG',
+                           'REVIEW_AVERAGE', 'REVIEW_COUNT'])
+df.to_csv(f'{current_date} - {brand}.csv', index=False)
