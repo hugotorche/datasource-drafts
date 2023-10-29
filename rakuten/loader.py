@@ -9,9 +9,9 @@ import requests
 import pandas as pd
 from time import sleep
 from datetime import datetime
-from sqlalchemy import create_engine, Table
-from sqlalchemy.dialects.postgresql import insert
+import psycopg2
 
+# Set DB connection
 db_connection = {
     'user': 'hugotorche',
     'password': 'REDACTED',
@@ -19,13 +19,22 @@ db_connection = {
     'port': '5432',
     'database': 'huto'
 }
-engine = create_engine(
-    f'postgresql+psycopg2://{db_connection["user"]}:{db_connection["password"]}@{db_connection["host"]}:{db_connection["port"]}/{db_connection["database"]}'
+
+conn = psycopg2.connect(
+    dbname=db_connection['database'],
+    user=db_connection['user'],
+    password=db_connection['password'],
+    host=db_connection['host'],
+    port=db_connection['port']
 )
 
-brand = sys.argv[1]
-current_date = datetime.today().strftime('%Y%m%d')
+cur = conn.cursor()
 
+# Init variables
+counter = 0
+brand = sys.argv[1]
+pages = int(sys.argv[2]) + 1
+current_date = datetime.today().strftime('%Y%m%d')
 PURPLE = '\033[35m'
 RED = '\033[31m'
 CYAN = '\033[36m'
@@ -35,7 +44,7 @@ WARNING = '\033[93m'
 FAIL = '\033[91m'
 ENDC = '\033[0m'
 
-counter = 0
+# First call for total view
 url = 'https://app.rakuten.co.jp/services/api/IchibaItem/Search/20220601'
 payload = {'applicationId': 0,
            'hits': 30,
@@ -62,7 +71,7 @@ sleep(1)
 df_rows = []
 
 # Loop through the pages 
-for i in range(1, 2):
+for i in range(1, pages):
     url = 'https://app.rakuten.co.jp/services/api/IchibaItem/Search/20220601'
     payload = {'applicationId': 0,
            'hits': 30,
@@ -110,21 +119,39 @@ for i in range(1, 2):
         df_rows.append(d)
         sleep(0.1)
 
+# Archive data
 df = pd.DataFrame(data = df_rows, columns=['SOURCE', 'BRAND', 'ITEM_CODE', 'ITEM_NAME', 'PRICE', 'ITEM_URL',
                            'SHOP_NAME', 'SHOP_URL', 'GENRE_ID', 'GENRE_NAME', 'GIFT_FLAG',
                            'REVIEW_AVERAGE', 'REVIEW_COUNT'])
 df.to_csv(f'{current_date} - {brand}.csv', index=False)
 
-# Define an "INSERT ... ON CONFLICT" statement
-insert_stmt = insert('public.f_rakuten'.table).values(df)
+# Define the SQL query with placeholders
+query = """
+INSERT INTO public.f_rakuten ("SOURCE", "BRAND", "ITEM_CODE", "ITEM_NAME", "PRICE", "ITEM_URL", "SHOP_NAME", "SHOP_URL", "GENRE_ID", "GENRE_NAME", "GIFT_FLAG", "REVIEW_AVERAGE", "REVIEW_COUNT")
+VALUES (%(SOURCE)s, %(BRAND)s, %(ITEM_CODE)s, %(ITEM_NAME)s, %(PRICE)s, %(ITEM_URL)s, %(SHOP_NAME)s, %(SHOP_URL)s, %(GENRE_ID)s, %(GENRE_NAME)s, %(GIFT_FLAG)s, %(REVIEW_AVERAGE)s, %(REVIEW_COUNT)s)
+ON CONFLICT ("ITEM_CODE")
+DO UPDATE SET
+    "SOURCE" = EXCLUDED."SOURCE",
+    "BRAND" = EXCLUDED."BRAND",
+    "ITEM_NAME" = EXCLUDED."ITEM_NAME",
+    "PRICE" = EXCLUDED."PRICE",
+    "ITEM_URL" = EXCLUDED."ITEM_URL",
+    "SHOP_NAME" = EXCLUDED."SHOP_NAME",
+    "SHOP_URL" = EXCLUDED."SHOP_URL",
+    "GENRE_ID" = EXCLUDED."GENRE_ID",
+    "GENRE_NAME" = EXCLUDED."GENRE_NAME",
+    "GIFT_FLAG" = EXCLUDED."GIFT_FLAG",
+    "REVIEW_AVERAGE" = EXCLUDED."REVIEW_AVERAGE",
+    "REVIEW_COUNT" = EXCLUDED."REVIEW_COUNT";
+"""
 
-# Specify that you want to do nothing on conflict (i.e., skip conflicting rows)
-on_conflict_stmt = insert_stmt.on_conflict_do_nothing(index_elements=[f_rakuten.c.ITEM_CODE])
+# Iterate through the data and execute the query for each item
+for item in df_rows:
+    cur.execute(query, item)
 
-# Execute the statement
-with engine.begin() as connection:
-    connection.execute(on_conflict_stmt)
+# Commit the changes and close the connection
+conn.commit()
+cur.close()
+conn.close()
 
-# to_sql(table_name, engine, if_exists='append', index=False, method='multi', chunksize=1000)
-
-print(f'Data has been sent to the PostgreSQL table: i')
+print(f'Data has been sent to the PostgreSQL table!')
