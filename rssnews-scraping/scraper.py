@@ -47,7 +47,7 @@ def get_articles(query, num_articles=10, start_date=None, end_date=None, source=
         description = soup.get_text()
 
         # Add the article to the list
-        articles.append({"title": title, "description": description, "date": date})
+        articles.append({"query": query, "source": source, "title": title, "description": description, "date": date})
 
     # Create a DataFrame from the list of articles
     df = pd.DataFrame(articles)
@@ -59,7 +59,7 @@ now = datetime.datetime.now()
 # Get all the articles from the past week
 start_date = (now - datetime.timedelta(days=7)).strftime("%Y-%m-%d")
 end_date = now.strftime("%Y-%m-%d")
-query = "L'Occitane"
+query = "Guerlain"
 
-df = get_articles(query, source="google", language="en", num_articles=20, start_date=start_date, end_date=end_date)
-df.to_excel('result.xlsx')
+df = get_articles(query, source="google", language="en", num_articles=50, start_date=start_date, end_date=end_date)
+df.to_csv('rssnews-scraping/result.csv')
