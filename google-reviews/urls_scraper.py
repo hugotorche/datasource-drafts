@@ -13,15 +13,14 @@ options.add_experimental_option("excludeSwitches", ["enable-logging"])
 os.environ['PATH'] = r"/Users/hugotorche/SeleniumDriver"
 driver = webdriver.Chrome("chromedriver",options=options)
 driver.set_window_size(900, 900)
-
-brands = ["DIOR","CHANEL","L'OCCITANE"]
-
+wait = WebDriverWait(driver, 10)
+brands = ["CHANEL"] # "L'OCCITANE","DIOR"]
 location = "TOKYO"
 
-# df = pd.read_excel('urls.xlsx',index_col=[0])
-# print('Total number of stores: ',df.shape[0])
+df = pd.read_csv('google-reviews/urls.csv')
+print('Total number of stores: ',df.shape[0])
 
-df = pd.DataFrame({'Store Brand': [], 'Store Name': [], 'Store Url': []}) # run this line if first time
+# df = pd.DataFrame({'Store Brand': [], 'Store Name': [], 'Store Url': []}) # run this line if first time
 
 for brand in brands:
 
@@ -41,7 +40,9 @@ for brand in brands:
     try:
         time.sleep(0.3)
         # Scroll as many times as necessary to load all stores
-        scrollable_div = driver.find_element(By.XPATH,"""//*[@id="QA0Szd"]/div/div/div[1]/div[2]/div/div[1]/div/div/div[2]/div[1]""")
+        scrollable_div = wait.until(EC.presence_of_element_located(
+            (By.XPATH, '/html/body/div[1]/div[3]/div[9]/div[9]/div/div/div[1]/div[2]/div/div[1]/div/div/div[1]/div[1]')
+        ))
 
         for i in range(0, 20):
             driver.execute_script('arguments[0].scrollTop = arguments[0].scrollHeight', scrollable_div)
@@ -77,4 +78,4 @@ df = df.reset_index(drop=True)
 
 print('Final number of stores: ', df.shape[0])
 
-df.to_excel('google-reviews/urls.xlsx')
+df.to_csv('google-reviews/urls.csv', index=False)

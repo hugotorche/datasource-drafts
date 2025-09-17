@@ -19,8 +19,8 @@ os.environ['PATH'] = r"/Users/hugotorche/SeleniumDriver"
 driver = webdriver.Chrome("chromedriver",options=options)
 driver.set_window_size(900, 900)
 
-urls = pd.read_excel(r"google-reviews/urls.xlsx")
-# df = pd.read_excel('/Users/hugotorche/PycharmProjects/GoogleMapsReviews/reviews.xlsx',index_col=[0])
+urls = pd.read_csv("google-reviews/urls.csv")
+# df = pd.read_csv('/Users/hugotorche/PycharmProjects/GoogleMapsReviews/reviews.csv')
 # print('Total number of reviews: ',df.shape[0])
 
 rev_dict = {'Pilot Date': [], 'Review Store': [], 'Review Id': [], 'Review User': [],
@@ -139,4 +139,4 @@ df = df.reset_index(drop=True)
 
 print('Total number of reviews: ',df.shape[0])
 
-df.to_excel('google-reviews/reviews.xlsx')
+df.to_csv('google-reviews/reviews.csv', index=False)
