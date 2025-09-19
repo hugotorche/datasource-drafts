@@ -18,8 +18,10 @@ options.add_experimental_option("excludeSwitches", ["enable-logging"])
 os.environ['PATH'] = r"/Users/hugotorche/SeleniumDriver"
 driver = webdriver.Chrome("chromedriver",options=options)
 driver.set_window_size(900, 900)
+wait = WebDriverWait(driver, 10)
 
-urls = pd.read_csv("google-reviews/urls.csv")
+urls = pd.read_csv("google-reviews/urls.csv").head()
+print(urls)
 # df = pd.read_csv('/Users/hugotorche/PycharmProjects/GoogleMapsReviews/reviews.csv')
 # print('Total number of reviews: ',df.shape[0])
 
@@ -44,18 +46,24 @@ for i in range(0, 1): # urls['Store Url'].shape[0]):
     except: pass
 
     try:
-        button_reviews = driver.find_element(By.XPATH,"""//*[@id="QA0Szd"]/div/div/div[1]/div[2]/div/div[1]/div/div/div[3]/div/div/button[2]""")
+        # button_reviews = driver.find_element(By.XPATH,"""//*[@id="QA0Szd"]/div/div/div[1]/div[2]/div/div[1]/div/div/div[3]/div/div/button[2]""")
+        button_reviews = driver.find_element(By.XPATH,"""/html/body/div[1]/div[3]/div[9]/div[9]/div/div/div[1]/div[2]/div/div[1]/div/div/div[3]/div/div/button[2]""")
+        
         driver.execute_script("arguments[0].click();", button_reviews)
 
     except NoSuchElementException:
         continue
 
     time.sleep(0.5)
-    WebDriverWait(driver, 30).until(EC.visibility_of_element_located(
-        (By.XPATH, """/html/body/div[3]/div[9]/div[9]/div/div/div[1]/div[2]/div/div[1]/div/div/div[3]/div[2]/div/div[2]/div[2]""")))
+    # WebDriverWait(driver, 30).until(EC.visibility_of_element_located(
+        # (By.XPATH, """/html/body/div[3]/div[9]/div[9]/div/div/div[1]/div[2]/div/div[1]/div/div/div[3]/div[2]/div/div[2]/div[2]""")))
 
     # Find the total number of reviews
-    total_number_of_reviews = driver.find_element(By.XPATH,"""/html/body/div[3]/div[9]/div[9]/div/div/div[1]/div[2]/div/div[1]/div/div/div[3]/div[2]/div/div[2]/div[2]""")
+    total_number_of_reviews = wait.until(EC.presence_of_element_located(
+            (By.XPATH, '/html/body/div[1]/div[3]/div[9]/div[9]/div/div/div[1]/div[2]/div/div[1]/div/div/div[2]/div[2]/div/div[2]/div[3]')
+        ))
+    
+    # total_number_of_reviews = driver.find_element(By.XPATH,"""/html/body/div[3]/div[9]/div[9]/div/div/div[1]/div[2]/div/div[1]/div/div/div[3]/div[2]/div/div[2]/div[2]""")
     total_number_of_reviews = int(total_number_of_reviews.text.replace('reviews','').encode('ascii', 'ignore'))
 
     print("Total Number of Reviews: ", total_number_of_reviews)

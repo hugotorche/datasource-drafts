@@ -14,13 +14,26 @@ os.environ['PATH'] = r"/Users/hugotorche/SeleniumDriver"
 driver = webdriver.Chrome("chromedriver",options=options)
 driver.set_window_size(900, 900)
 wait = WebDriverWait(driver, 10)
-brands = ["CHANEL"] # "L'OCCITANE","DIOR"]
+brands = [
+    #'CHANEL',
+    #'L\'OCCITANE',
+    #'DIOR',
+    #'LANCOME',
+    'DECORTE',
+    'SHISEIDO',
+    #'AESOP',
+    #'JO MALONE',
+    #'GUERLAIN',
+    #'KIEHL\'S',
+    #'CLE DE PEAU BEAUTE',
+    #'SK-II'
+]
 location = "TOKYO"
 
 df = pd.read_csv('google-reviews/urls.csv')
 print('Total number of stores: ',df.shape[0])
 
-# df = pd.DataFrame({'Store Brand': [], 'Store Name': [], 'Store Url': []}) # run this line if first time
+# df = pd.DataFrame({'Store Brand': [], 'Store Location': [], 'Store Name': [], 'Store Url': []}) # run this line if first time
 
 for brand in brands:
 
@@ -35,7 +48,7 @@ for brand in brands:
 
     time.sleep(0.3)
 
-    store_dict = {'Store Brand': brand, 'Store Name': [], 'Store Url': []}
+    store_dict = {'Store Brand': brand, 'Store Location': location, 'Store Name': [], 'Store Url': []}
 
     try:
         time.sleep(0.3)
