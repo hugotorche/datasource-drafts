@@ -1,4 +1,4 @@
-# Collection drafts
+# datasource-drafts
 
 Showcase of small data-collection drafts from 2023. Nothing here is maintained, and nothing here is a product.
 
