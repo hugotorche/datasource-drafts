@@ -4,6 +4,7 @@
 # Git: https://github.com/DisneyAladdin/RakutenAPI/blob/master/r_api.py
 # Rakuten: https://search.rakuten.co.jp/search/mall/%E3%83%AD%E3%82%AF%E3%82%B7%E3%82%BF%E3%83%B3/
 
+import os
 import sys
 import requests
 import pandas as pd
@@ -11,13 +12,13 @@ from time import sleep
 from datetime import datetime
 import psycopg2
 
-# Set DB connection
+# The RDS instance has been deleted. Values stay in the environment, never in the file.
 db_connection = {
-    'user': 'hugotorche',
-    'password': 'REDACTED',
-    'host': 'rds.example.invalid',
-    'port': '5432',
-    'database': 'huto'
+    'user': os.environ['RDS_USER'],
+    'password': os.environ['RDS_PASSWORD'],
+    'host': os.environ['RDS_HOST'],
+    'port': os.environ.get('RDS_PORT', '5432'),
+    'database': os.environ['RDS_DATABASE'],
 }
 
 conn = psycopg2.connect(
@@ -46,7 +47,7 @@ ENDC = '\033[0m'
 
 # First call for total view
 url = 'https://app.rakuten.co.jp/services/api/IchibaItem/Search/20220601'
-payload = {'applicationId': 0,
+payload = {'applicationId': os.environ['RAKUTEN_APPLICATION_ID'],
            'hits': 30,
            'keyword': brand, # Brands can be lowercase english or japanese
            'page': 1,
@@ -55,15 +56,15 @@ payload = {'applicationId': 0,
 r = requests.get(url, params=payload)
 resp = r.json()
 
-print("【num of item】", resp['count'])
+print("Item count:", resp['count'])
 total = int(resp['count'])
 Max = int(total/30 + 1)
-print('【total page】', Max)
+print('Page count:', Max)
 
 if Max > 100:
     Max = 100
-    print('100ページ（3000アイテム）を超えています．')
-    print('カテゴリ別に回すことを勧めます.')
+    print('More than 100 pages (3000 items).')
+    print('Run the search by category.')
     sleep(3)
 print('-'*40)
 sleep(1)
@@ -73,7 +74,7 @@ df_rows = []
 # Loop through the pages 
 for i in range(1, pages):
     url = 'https://app.rakuten.co.jp/services/api/IchibaItem/Search/20220601'
-    payload = {'applicationId': 0,
+    payload = {'applicationId': os.environ['RAKUTEN_APPLICATION_ID'],
            'hits': 30,
            'keyword': brand,
            'page': 1,
@@ -87,18 +88,18 @@ for i in range(1, pages):
         item = i['Item']
 
         # Terminal status display
-        print('【No.】' + PURPLE + str(counter) + ENDC)
-        print('【Name】' + OKGREEN + str(item['itemName']) + ENDC)
-        print('【Price】' + CYAN + '¥' + str(item['itemPrice']) + ENDC)
-        print('【URL】', item['itemUrl'])
-        print('【shop】', item['shopName'])
+        print('No. ' + PURPLE + str(counter) + ENDC)
+        print('Name: ' + OKGREEN + str(item['itemName']) + ENDC)
+        print('Price: ' + CYAN + '¥' + str(item['itemPrice']) + ENDC)
+        print('URL:', item['itemUrl'])
+        print('Shop:', item['shopName'])
         print('-'*40)
 
         # Get genres from csv loading 
         df_genres = pd.read_csv('genres_map.csv')
         df_genres['GENRE_ID'] = df_genres['GENRE_ID'].astype(int)
-        print('【Genre Id】', item['genreId'])
-        print('【Genre Name】', str(df_genres.loc[df_genres['GENRE_ID'] == int(item['genreId']),'GENRE_NAME'].values[0]))
+        print('Genre id:', item['genreId'])
+        print('Genre name:', str(df_genres.loc[df_genres['GENRE_ID'] == int(item['genreId']),'GENRE_NAME'].values[0]))
         
         # Append row data to df 
         d = {

@@ -1,3 +1,4 @@
+import os
 import streamlit as st
 import requests
 from time import sleep
@@ -9,8 +10,8 @@ import io
 buffer = io.BytesIO()
 
 # Set page layout
-st.set_page_config(layout="wide", page_title="楽天市場 - Rakuten Ichiba", page_icon="📍")
-st.title("📍 楽天市場 - Rakuten Ichiba")
+st.set_page_config(layout="wide", page_title="Rakuten Ichiba")
+st.title("Rakuten Ichiba")
 
 # Initialization
 if "step" not in st.session_state:
@@ -22,7 +23,7 @@ with st.sidebar:
 
     with st.form(key='inputs_form'):
         url = 'https://app.rakuten.co.jp/services/api/IchibaItem/Search/20220601'
-        app_input = st.text_input("Application Id", 0)
+        app_input = st.text_input("Application Id", os.environ.get("RAKUTEN_APPLICATION_ID", ""))
         pages_input = st.text_input("Pages", 2)
         brand_input = st.text_input("Brand", 'loccitane,shiseido')
         submit_button = st.form_submit_button(label='Query Data')
