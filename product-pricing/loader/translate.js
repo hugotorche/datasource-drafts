@@ -4,7 +4,11 @@ const { v4: uuidv4 } = require('uuid'); // Import uuid and use v4 method as uuid
 
 // Function to read the config from a JSON file
 function loadConfig() {
-  const rawdata = fs.readFileSync('/Users/hugotorche/KeyVault/microsoft_translate_credentials.json');
+  const credentialsFile = process.env.AZURE_TRANSLATOR_CREDENTIALS_FILE;
+  if (!credentialsFile || !credentialsFile.trim()) {
+    throw new Error("Missing environment variable AZURE_TRANSLATOR_CREDENTIALS_FILE");
+  }
+  const rawdata = fs.readFileSync(credentialsFile.trim());
   return JSON.parse(rawdata);
 }
 

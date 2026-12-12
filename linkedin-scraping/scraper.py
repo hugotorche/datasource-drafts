@@ -1,4 +1,6 @@
-from selenium import webdriver
+import sys
+from pathlib import Path
+
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
@@ -6,6 +8,11 @@ from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 import os
 import json
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from db_utils.chrome import chrome_driver
 from datefunc import convertor
 from datetime import datetime
 import time
@@ -16,8 +23,7 @@ analyzer = SentimentIntensityAnalyzer()
 # Set chromedriver
 options = Options()
 options.add_experimental_option("detach", True)
-os.environ['PATH'] = "/Users/hugotorche/SeleniumDriver"
-driver = webdriver.Chrome("chromedriver", options=options)
+driver = chrome_driver(options)
 driver.set_window_size(1400, 1400)
 wait = WebDriverWait(driver, 20)
 
@@ -35,7 +41,10 @@ def get_posts(word, number_of_posts):
     driver.get('https://www.linkedin.com/')
 
     # Get credentials
-    linkedin_credentials = json.load(open("/Users/hugotorche/KeyVault/linkedin_credentials.json"))
+    credentials_file = os.environ.get("LINKEDIN_CREDENTIALS_FILE", "").strip()
+    if not credentials_file:
+        raise RuntimeError("Missing environment variable LINKEDIN_CREDENTIALS_FILE")
+    linkedin_credentials = json.load(open(credentials_file))
     username = linkedin_credentials['username']
     password = linkedin_credentials['password']
 

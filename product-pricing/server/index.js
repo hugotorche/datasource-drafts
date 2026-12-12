@@ -5,7 +5,7 @@ const cors = require("cors");
 const pool = require("./db");
 
 //Middleware
-app.use(cors());
+app.use(cors({ origin: "http://localhost:3000" }));
 app.use(express.json());
 
 //get all prices
@@ -15,6 +15,7 @@ app.get("/prices", async(req, res) => {
         res.json(prices.rows)
     } catch (err) {
         console.error(err.message)
+        res.status(500).json({ error: "query failed" })
     }
 });
 
@@ -26,9 +27,10 @@ app.get("/prices/:country/:brand", async(req, res) => {
         res.json(prices.rows)
     } catch (err) {
         console.error(err.message)
+        res.status(500).json({ error: "query failed" })
     }
 });
 
-app.listen(8000,() => {
-    console.log("server has started on port 8000")
+app.listen(8000, "127.0.0.1", () => {
+    console.log("server has started on 127.0.0.1:8000")
 })

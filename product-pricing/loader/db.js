@@ -1,9 +1,8 @@
 // Import modules
 const fs = require('fs');
 const { Client } = require('pg');
-const passwordFilePath = '/Users/hugotorche/KeyVault/db_pass.txt';
-const password = fs.readFileSync(passwordFilePath, 'utf8');
 const yaml = require('js-yaml');
+const { pgConfig } = require('../pg_env');
 
 // Get YAML properties
 const configPath = 'config-dev.yml';
@@ -18,13 +17,7 @@ const {
   } = properties;
 
 // Connect to db
-const client = new Client({
-    user: 'hugotorche',
-    password: password,
-    host: 'localhost',
-    port: 5432,
-    database: db
-});
+const client = new Client(pgConfig(db));
 client.connect();
 
 async function product_urls(country, brand) {
@@ -34,11 +27,11 @@ async function product_urls(country, brand) {
     SELECT *
     FROM public.f_website_urls url
     INNER JOIN public.f_annual_rates ra ON url.country = ra.country
-    WHERE url.brand = '${brand}'
-    AND url.country = '${country}'
+    WHERE url.brand = $1
+    AND url.country = $2
     ORDER BY RANDOM();
     `;
-    const dbResult = await client.query(sql);
+    const dbResult = await client.query(sql, [brand, country]);
 
     // Filter on product urls
     if (brand == 'jomalone') {
@@ -69,7 +62,7 @@ async function product_urls(country, brand) {
             `;
             const values = [item.url, item.product_en, item.category_url, item.product, item.pricenum, item.category, item.loading_date_price, item.price_eur];
 
-            client.query(query, values);
+            await client.query(query, values);
             }
         console.log('Data inserted or updated successfully');
     } catch (error) {

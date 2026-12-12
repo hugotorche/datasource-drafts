@@ -1,10 +1,8 @@
 // Setting modules and variables
 const loading_date_price = require('../delta.js');
 const puppeteer = require('puppeteer');
-const fs = require('fs');
 const { Client } = require('pg');
-const passwordFilePath = '/Users/hugotorche/KeyVault/db_pass.txt';
-const password = fs.readFileSync(passwordFilePath, 'utf8');
+const { pgConfig } = require('../../pg_env');
 const country = process.argv[2];
 
 (async () => {
@@ -14,13 +12,7 @@ const country = process.argv[2];
   await page.setViewport({ width: 1400, height: 1400 });
 
   // Connect to DB
-  const client = new Client({
-    user: 'hugotorche',
-    password: password,
-    host: 'localhost',
-    port: 5432,
-    database: 'DWH'
-  });
+  const client = new Client(pgConfig("DWH"));
   await client.connect();
 
   // Send DB query
@@ -29,10 +21,10 @@ const country = process.argv[2];
     FROM public.f_website_urls url
     INNER JOIN public.f_annual_rates ra ON url.country = ra.country
     WHERE url.brand = 'dior'
-    AND url.country = '${country}'
+    AND url.country = $1
     ORDER BY RANDOM();
   `;
-  const dbResult = await client.query(sql);
+  const dbResult = await client.query(sql, [country]);
   const urls = dbResult.rows.filter(row => row.loc.includes('/products/'));
 
   const delay = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));

@@ -1,6 +1,7 @@
 // Setting modules and variables
 const { product_urls, send_prices, close_db } = require('./db.js');
 const { translateToEnglish } = require('./translate.js');
+const { compileRegex } = require('./regex.js');
 const fs = require('fs');
 const puppeteer = require('puppeteer');
 const loading_date_price = require('./delta.js');
@@ -45,7 +46,7 @@ const {
     console.log(decoded_url);
 
     // Get Product for url and adding translation for dior
-    const product_en_reg = decoded_url.match(eval(url_pattern_product))[1];
+    const product_en_reg = decoded_url.match(compileRegex(url_pattern_product))[1];
     const product_en =  brand == 'dior' ? await translateToEnglish(product_en_reg) : product_en_reg;
 
     // Get Category for url
@@ -63,7 +64,7 @@ const {
       };
       category_url = Object.keys(categoryMapping).find(key => decoded_url.includes(key)) || "None";  
     } else {
-      category_url = decoded_url.match(eval(url_pattern_category))[1];
+      category_url = decoded_url.match(compileRegex(url_pattern_category))[1];
     }
 
     await page.goto(url);
@@ -93,7 +94,7 @@ const {
         // category = await categoryElement.$eval(String(category_sub_element), (element) => element.getAttribute('aria-label'));
         const categoryElement = await page.waitForSelector(String(category_element), { visible: true });
         const textElement = await page.evaluate((element) => element.textContent, categoryElement);
-        category = textElement.match(eval(pattern_category))[1];
+        category = textElement.match(compileRegex(pattern_category))[1];
       } else {
         category = await page.evaluate(() => {
           const xpath = '//*[@id="main-navigation"]/ul[1]';

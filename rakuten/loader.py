@@ -72,20 +72,20 @@ sleep(1)
 df_rows = []
 
 # Loop through the pages 
-for i in range(1, pages):
+for page_number in range(1, pages):
     url = 'https://app.rakuten.co.jp/services/api/IchibaItem/Search/20220601'
     payload = {'applicationId': os.environ['RAKUTEN_APPLICATION_ID'],
            'hits': 30,
            'keyword': brand,
-           'page': 1,
+           'page': page_number,
            'postageFlag': 1
            }
     r = requests.get(url, params=payload)
     resp = r.json()
 
-    for i in resp['Items']:
+    for entry in resp['Items']:
         counter = counter + 1
-        item = i['Item']
+        item = entry['Item']
 
         # Terminal status display
         print('No. ' + PURPLE + str(counter) + ENDC)

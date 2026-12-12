@@ -1,4 +1,6 @@
-from selenium import webdriver
+import sys
+from pathlib import Path
+
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
@@ -10,20 +12,19 @@ import pandas as pd
 from datetime import datetime
 from dateutil.relativedelta import relativedelta
 import re
-import os
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from db_utils.chrome import chrome_driver
 
 options = Options()
 options.add_experimental_option("excludeSwitches", ["enable-logging"])
-# options.add_argument("--headless")
-os.environ['PATH'] = r"/Users/hugotorche/SeleniumDriver"
-driver = webdriver.Chrome("chromedriver",options=options)
+driver = chrome_driver(options)
 driver.set_window_size(900, 900)
 wait = WebDriverWait(driver, 10)
 
 urls = pd.read_csv("google-reviews/urls.csv").head()
 print(urls)
-# df = pd.read_csv('/Users/hugotorche/PycharmProjects/GoogleMapsReviews/reviews.csv')
-# print('Total number of reviews: ',df.shape[0])
 
 rev_dict = {'Pilot Date': [], 'Review Store': [], 'Review Id': [], 'Review User': [],
             'Review Rate': [], 'Review Time': [], 'Review Date': [], 'Review Text': [],
@@ -145,6 +146,5 @@ df = pd.concat([df,subdf])
 df = df.drop_duplicates(subset=['Review Id'])
 df = df.reset_index(drop=True)
 
-print('Total number of reviews: ',df.shape[0])
 
 df.to_csv('google-reviews/reviews.csv', index=False)

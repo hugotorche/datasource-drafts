@@ -1,0 +1,10 @@
+beautifulsoup4
+lxml
+openfoodfacts
+pandas
+psycopg2-binary
+python-dateutil
+requests
+selenium
+sqlalchemy
+vaderSentiment

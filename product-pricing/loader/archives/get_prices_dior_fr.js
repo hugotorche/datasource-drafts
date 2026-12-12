@@ -1,10 +1,8 @@
 // Setting modules and variables
 const loading_date_price = require('../delta.js');
 const puppeteer = require('puppeteer');
-const fs = require('fs');
 const { Client } = require('pg');
-const passwordFilePath = '/Users/hugotorche/KeyVault/db_pass.txt';
-const password = fs.readFileSync(passwordFilePath, 'utf8');
+const { pgConfig } = require('../../pg_env');
 const country = process.argv[2];
 
 (async () => {
@@ -19,13 +17,7 @@ const country = process.argv[2];
   });
 
   // Connect to DB
-  const client = new Client({
-    user: 'hugotorche',
-    password: password,
-    host: 'localhost',
-    port: 5432,
-    database: 'DWH'
-  });
+  const client = new Client(pgConfig("DWH"));
   await client.connect();
 
   // Send DB query

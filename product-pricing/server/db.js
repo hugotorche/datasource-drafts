@@ -1,14 +1,6 @@
 const Pool = require("pg").Pool;
-const fs = require('fs');
-const passwordFilePath = '/Users/hugotorche/KeyVault/db_pass.txt';
-const password = fs.readFileSync(passwordFilePath, 'utf8');
+const { pgConfig } = require("../pg_env");
 
-const pool = new Pool({
-    user: 'hugotorche',
-    password: password,
-    host: 'localhost',
-    port: 5432,
-    database: 'DWH'
-});
+const pool = new Pool(pgConfig("DWH"));
 
-module.exports = pool; 
+module.exports = pool;

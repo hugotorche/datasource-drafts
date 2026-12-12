@@ -1,12 +1,19 @@
 # Too slow => Use puppeteer instead
 from sqlalchemy import create_engine
 import pandas as pd
-from selenium import webdriver
+import sys
+from pathlib import Path
+
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
-import os
+
+ROOT = Path(__file__).resolve().parents[3]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from db_utils.chrome import chrome_driver
+from db_utils.env import postgres_url
 
 # Note L'Occitane uses a slide puzzle captcha: 
 # Change IP or find a way to resolve it 
@@ -14,16 +21,11 @@ import os
 # Set chromedriver: Request is not enough because we need to activate JS 
 options = Options()
 options.add_experimental_option("detach", True)
-os.environ['PATH'] = "/Users/hugotorche/SeleniumDriver"
-driver = webdriver.Chrome("chromedriver", options=options)
+driver = chrome_driver(options)
 driver.set_window_size(1400, 1400)
 wait = WebDriverWait(driver, 2)
 
-# Connect to DB
-with open('/Users/hugotorche/KeyVault/db_pass.txt') as f:
-    pwd = f.readlines()[0]
-conn_string = f"postgresql://hugotorche:{pwd}@localhost:5432/DWH"
-db = create_engine(conn_string)
+db = create_engine(postgres_url("DWH"))
 conn = db.connect()
   
 # Send DB query

@@ -14,7 +14,7 @@ params = {
     "page": 1
 }
 
-response = requests.get(url, params=params)
+response = requests.get(url, params=params, headers={"User-Agent": "collection-drafts/1.0 (personal research)"})
 data = response.json()
 products = data["products"]
 

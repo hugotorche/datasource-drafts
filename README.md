@@ -1,11 +1,25 @@
-# bot
+# Collection drafts
 
-## Rakuten Ichiba loader
+Showcase of small data-collection drafts from 2023. Nothing here is maintained, and nothing here is a product.
 
-October 2023 experiment, in `rakuten/`. Not maintained.
+Each folder can be read on its own. Credentials stay in environment variables.
 
-The item search calls `IchibaItem/Search/20220601` on `app.rakuten.co.jp`. Rakuten scheduled that endpoint off on 17 August 2026. The genre call uses `IchibaGenre/Search/20120723`, shut down on 13 May 2026.
+## Projects
 
-The RDS instance this loader wrote to has been deleted. The database password and the Rakuten application id are no longer in the source. Set `RDS_USER`, `RDS_PASSWORD`, `RDS_HOST`, `RDS_DATABASE`, and `RAKUTEN_APPLICATION_ID` in the environment if you run it.
+- `product-pricing` — brand-site prices in Postgres, and a local grid.
+- `rakuten` — Rakuten Ichiba item search into Postgres, plus a Streamlit view.
+- `google-reviews` — Google Maps store URLs and reviews.
+- `linkedin-scraping` — LinkedIn post text and a sentiment score.
+- `rssnews-scraping` — headlines from a news RSS search.
+- `open-food` — Open Food Facts and Open Beauty Facts queries.
+- `crypto-quandl` — one notebook of a Kraken bitcoin series.
+- `spending-time` — one OECD time-use query.
+- `db_utils` — shared Postgres and Chrome helpers, plus a one-off column update.
 
-This folder is not a product. Do not publish price tables from it.
+## Environment
+
+`PGUSER` and `PGPASSWORD`. Optional `PGHOST` (default `localhost`) and `PGPORT` (default `5432`).
+
+`CHROMEDRIVER_PATH` when Selenium Manager cannot find a driver.
+
+`LINKEDIN_CREDENTIALS_FILE` is a JSON file with `username` and `password`. `AZURE_TRANSLATOR_CREDENTIALS_FILE` is a JSON file with `subscription_key`, `endpoint`, and `location`. `RAKUTEN_APPLICATION_ID` is the Rakuten application id. The Rakuten loader also reads `RDS_USER`, `RDS_PASSWORD`, `RDS_HOST`, and `RDS_DATABASE`.
